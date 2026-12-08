@@ -25,7 +25,7 @@ async function reply(text){
   const result=await response.json();
   return result.result?.response ?? result.result?.choices?.[0]?.message?.content;
 }
-if(process.argv.includes("--login-check")&&post)throw Error("Login check requires CELDRA_POST=false.");
+if(process.argv.includes("--login-check")&&(!connect||post))throw Error("Login check requires CELDRA_CONNECT=true and CELDRA_POST=false.");
 if(!connect){console.log("Offline dry run:",scripted("Celdra hello"));process.exit(0)}
 if(channel!=="serenial")throw Error("This adapter is restricted to the Serenial room.");
 if(!env.CYTUBE_PASSWORD)throw Error("Set a dedicated bot account password in your local .env");
