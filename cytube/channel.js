@@ -135,7 +135,11 @@
         if (records.some(r => {
           const n = r.target.nodeType === 1 ? r.target : r.target.parentElement;
           return n && n.closest("#messagebuffer,#currenttitle");
-        })) inspect();
+        })) {
+          const newChat = records.some(r => r.target.nodeType === 1 && r.target.closest("#messagebuffer") && r.addedNodes.length && [...r.addedNodes].some(n => n.nodeType === 1));
+          if (newChat && previousCount > 0) chatActivity();
+          inspect();
+        }
       });
       observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     }

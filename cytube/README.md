@@ -11,3 +11,6 @@ Standalone preview: https://fadedragontear-cmyk.github.io/serenial-assets/cytube
 ## Scope
 This is a client-only first release. It uses the existing Celdra dragongirl idle atlas and aether hatchling baseline as interim art, with single-image fallbacks. The old 70 PNGs remain untouched. Local visual reactions do not post chat messages, call inference or store transcripts. All native CyTube playback, queue and moderation controls stay intact. The actual channel remains owner-installed; the preview is not an authenticated CyTube session.
 The optional bot is separate from the browser and requires owner-authorized CyTube credentials and an inference provider configured locally. Never paste credentials into channel CSS/JS or the public repository.
+
+## Celdra Lite experimental local bot
+See [bot/README.md](bot/README.md). It starts offline by default, supports scripted mode and opt-in Cloudflare Workers AI, and does not require Koyeb. Live connection and inference need owner-side setup and testing.

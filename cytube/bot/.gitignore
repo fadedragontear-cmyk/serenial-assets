@@ -1,0 +1,4 @@
+.env
+node_modules/
+usage.json
+usage.json.tmp

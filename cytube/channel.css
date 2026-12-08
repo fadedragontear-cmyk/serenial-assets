@@ -8,6 +8,7 @@ body.serenial-theatre a {color:var(--st-ice)}
 body.serenial-theatre a:focus-visible,body.serenial-theatre button:focus-visible {outline:2px solid var(--st-gold);outline-offset:3px}
 body.serenial-theatre .navbar,body.serenial-theatre #footer,body.serenial-theatre .well,body.serenial-theatre #chatwrap,body.serenial-theatre #videowrap,body.serenial-theatre #playlist,body.serenial-theatre .modal-content,body.serenial-theatre .dropdown-menu {background:var(--st-panel)!important;border:1px solid var(--st-border)!important;box-shadow:0 10px 25px #0005;border-radius:8px}
 body.serenial-theatre .navbar {border-radius:0}
+body.serenial-theatre #motdwrap {background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 body.serenial-theatre #motd.st-mounted {background:transparent!important;border:0!important;padding:0!important;min-height:0!important;overflow:visible;box-shadow:none!important;backdrop-filter:none}
 body.serenial-theatre #motd.st-mounted::before {display:none!important;content:none!important}
 #motd.st-mounted .serenial-links,#motd.st-mounted .serenial-subtitle,#motd.st-mounted .serenial-note,#motd.st-mounted #celdra-corner {display:none!important}
@@ -29,8 +30,8 @@ body.serenial-theatre #banner,body.serenial-theatre #sm-icons {display:none!impo
 .st-sprite {display:block;position:absolute;background-image:var(--st-fallback);background-size:contain;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 5px 5px #0008)}
 .st-celdra {width:96px;height:96px;left:0;top:0;image-rendering:pixelated}
 .st-dragon {width:48px;height:48px;right:-5px;bottom:0}
-.st-atlas-ready {background-image:var(--st-atlas);background-size:400% 400%;background-position:0 0;animation:st-idle 1s steps(3,end) infinite}
-@keyframes st-idle {from{background-position:0 0}to{background-position:100% 0}}
+.st-atlas-ready {background-image:var(--st-atlas);background-size:400% 400%;background-position:0 0;animation:st-idle 1s steps(4,end) infinite}
+@keyframes st-idle {from{background-position:0 0}to{background-position:133.333333% 0}}
 .st-host[data-state=sleeping] .st-sprite {animation-play-state:paused;opacity:.7;filter:brightness(.75)}
 .st-host[data-state=amused] .st-host-art,.st-host[data-state=talking] .st-host-art {animation:st-react .5s ease-in-out 2}
 .st-host[data-state=watching] .st-host-art {animation:st-react .65s ease-in-out 1}
@@ -42,6 +43,7 @@ body.serenial-theatre #banner,body.serenial-theatre #sm-icons {display:none!impo
 .st-greet {background:#254352;color:#d9f5ff;border:1px solid #517a8a;border-radius:4px;padding:5px 10px;margin:8px 0 5px;font-size:11px;cursor:pointer}
 .st-greet:hover {background:#36596a}
 .st-mode {display:block;color:var(--st-muted);font-size:10px}
+body.serenial-theatre #queue {background:#111c25;color:var(--st-text);border-radius:6px}
 body.serenial-theatre #messagebuffer {background:#0b131b;color:var(--st-text)}
 body.serenial-theatre .chat-msg {padding:5px 8px;border-bottom:1px solid #ffffff09}
 body.serenial-theatre .username {color:var(--st-ice);font-weight:700}
