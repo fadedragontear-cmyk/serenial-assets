@@ -25,24 +25,14 @@ body.serenial-theatre #banner,body.serenial-theatre #sm-icons {display:none!impo
 .st-nav-site {border-color:#b29a6a;color:#f1d9a5!important}
 .st-nav-link:hover {background:#304351;border-color:var(--st-gold)}
 .st-nav-link[aria-disabled=true] {opacity:.45;cursor:default}
-.st-host {display:flex;min-width:0;align-items:center;gap:8px;border:1px solid #436979;border-radius:8px;background:linear-gradient(135deg,#152d39e8,#101c26e8);padding:12px;box-shadow:inset 0 0 28px #70c9e30c}
-.st-host-art {position:relative;flex:0 0 98px;width:98px;height:115px;align-self:center;background:radial-gradient(ellipse at 50% 70%,#74c9f232,transparent 65%)}
-.st-sprite {display:block;position:absolute;background-image:var(--st-fallback);background-size:contain;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 5px 5px #0008)}
-.st-celdra {width:96px;height:96px;left:0;top:0;image-rendering:pixelated}
-.st-dragon {width:48px;height:48px;right:-5px;bottom:0}
-.st-atlas-ready {background-image:var(--st-atlas);background-size:400% 400%;background-position:0 0;animation:st-idle 1s steps(4,end) infinite}
-@keyframes st-idle {from{background-position:0 0}to{background-position:133.333333% 0}}
-.st-host[data-state=sleeping] .st-sprite {animation-play-state:paused;opacity:.7;filter:brightness(.75)}
-.st-host[data-state=amused] .st-host-art,.st-host[data-state=talking] .st-host-art {animation:st-react .5s ease-in-out 2}
-.st-host[data-state=watching] .st-host-art {animation:st-react .65s ease-in-out 1}
-@keyframes st-react {50%{transform:translateY(-5px)}}
-.st-host-copy {flex:1;min-width:0}
-.st-host-heading {display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;margin-bottom:7px;color:var(--st-ice);font:700 12px Orbitron,Inter,sans-serif}
-.st-status {font:500 10px Inter,Arial,sans-serif;color:#b8d4dc}
-.st-line {min-height:34px;color:#dce8ed;font-size:12px;line-height:1.45}
-.st-greet {background:#254352;color:#d9f5ff;border:1px solid #517a8a;border-radius:4px;padding:5px 10px;margin:8px 0 5px;font-size:11px;cursor:pointer}
-.st-greet:hover {background:#36596a}
-.st-mode {display:block;color:var(--st-muted);font-size:10px}
+.st-host {position:relative;min-width:0;min-height:180px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 80%,#76cbea29,transparent 70%);border-radius:8px}
+.st-portrait {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 12px #0008)}
+.st-portrait[hidden] {display:none}
+.st-portrait-label {position:relative;z-index:1;letter-spacing:.18em;font:700 10px Orbitron,Inter,sans-serif;color:#bceaff;background:#0c1723b8;border:1px solid #507382;border-radius:4px;padding:4px 9px;margin-bottom:4px}
+.st-host[data-state=talking] .st-portrait {animation:st-react .45s ease-out}
+@keyframes st-react {50%{transform:translateY(-3px)}}
+body.serenial-theatre #messagebuffer .st-celdra-message {background:linear-gradient(90deg,#1c475744,#1c47570c);border-left:2px solid #78cce9;padding-left:9px}
+body.serenial-theatre #messagebuffer .st-celdra-message .username {color:#95e5f8!important}
 body.serenial-theatre #queue {background:#111c25;color:var(--st-text);border-radius:6px}
 body.serenial-theatre #messagebuffer {background:#0b131b;color:var(--st-text)}
 body.serenial-theatre .chat-msg {padding:5px 8px;border-bottom:1px solid #ffffff09}
@@ -57,5 +47,14 @@ body.serenial-theatre .image-embed-medium {max-height:220px;max-width:min(340px,
 body.serenial-theatre .image-embed-large {max-height:320px;max-width:min(560px,100%)}
 body.serenial-theatre .playlist-thumbnail {max-height:120px;max-width:200px}
 body.serenial-theatre .channel-emote {width:auto;max-height:56px}
-@media(max-width:760px){.st-hero{grid-template-columns:1fr;padding:18px;gap:13px}.st-host-art{height:84px;flex-basis:84px}.st-celdra{width:72px;height:72px}.st-dragon{width:36px;height:36px}.st-host{padding:8px}.st-line{min-height:0}.st-nav-link{min-height:40px;padding:7px 10px}}
-@media(prefers-reduced-motion:reduce){.st-sprite,.st-host-art{animation:none!important}.st-nav-link{transition:none}}
+@media(max-width:760px){.st-hero{grid-template-columns:minmax(0,1fr) minmax(85px,30%);padding:16px;gap:8px}.st-host{min-height:120px}.st-nav-link{min-height:40px;padding:7px 10px}.st-eyebrow{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.st-portrait{animation:none!important}.st-nav-link{transition:none}}
+
+/* Native CyTube compact/fluid layouts: visual ordering only, no iframe reparenting. */
+@media(min-width:992px){
+body.serenial-theatre #main:has(> #videowrap):has(> #chatwrap),body.serenial-theatre #controlsrow:has(> #rightcontrols):has(> #leftcontrols),body.serenial-theatre #playlistrow:has(> #rightpane):has(> #leftpane){display:flex!important;align-items:flex-start;flex-wrap:nowrap}
+body.serenial-theatre #main:has(> #videowrap):has(> #chatwrap)::before,body.serenial-theatre #main:has(> #videowrap):has(> #chatwrap)::after,body.serenial-theatre #controlsrow:has(> #rightcontrols):has(> #leftcontrols)::before,body.serenial-theatre #controlsrow:has(> #rightcontrols):has(> #leftcontrols)::after,body.serenial-theatre #playlistrow:has(> #rightpane):has(> #leftpane)::before,body.serenial-theatre #playlistrow:has(> #rightpane):has(> #leftpane)::after{display:none!important}
+body.serenial-theatre #main:has(> #videowrap):has(> #chatwrap)>#videowrap,body.serenial-theatre #controlsrow:has(> #rightcontrols):has(> #leftcontrols)>#rightcontrols,body.serenial-theatre #playlistrow:has(> #rightpane):has(> #leftpane)>#rightpane{order:0;float:none!important;min-width:0;flex-shrink:0}
+body.serenial-theatre #main:has(> #videowrap):has(> #chatwrap)>#chatwrap,body.serenial-theatre #controlsrow:has(> #rightcontrols):has(> #leftcontrols)>#leftcontrols,body.serenial-theatre #playlistrow:has(> #rightpane):has(> #leftpane)>#leftpane{order:1;float:none!important;min-width:0;flex-shrink:0}
+}
+@media(max-width:991px){body.serenial-theatre #main:has(> #videowrap):has(> #chatwrap){display:flex;flex-direction:column}body.serenial-theatre #main:has(> #videowrap):has(> #chatwrap)>#videowrap{order:0;width:100%}body.serenial-theatre #main:has(> #videowrap):has(> #chatwrap)>#chatwrap{order:1;width:100%}}

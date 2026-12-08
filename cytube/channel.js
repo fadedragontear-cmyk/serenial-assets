@@ -1,4 +1,4 @@
-/* Serenial Theatre v1.0.0 — client-only, no secrets or chat writes. */
+/* Serenial Theatre v1.1.0 — client-only, no secrets or chat writes. */
 (function () {
   "use strict";
   if (window.__serenialTheatre) return;
@@ -14,14 +14,10 @@
     ["Arcade", "https://serenial.org/arcade/", "arcade"],
     ["Tavern", "https://serenial.org/tavern/", "tavern"]
   ];
-  const states = {
-    idle: ["Standing by", "Your journey begins now."],
-    watching: ["Watching", "A new feature is on the screen."],
-    amused: ["Chat active", "The theatre is coming alive."],
-    sleeping: ["Resting", "Quiet in here. Wake me when the show starts."],
-    talking: ["Local reaction", "You rang? The AI chat service is not connected yet."]
-  };
-  let panel, host, lastActivity = Date.now(), transientUntil = 0, observer, interval, mountTimer, attempts = 0;
+  const states = { idle: "neutral", watching: "thinking", amused: "happy", sleeping: "neutral", talking: "smug" };
+  let panel, portrait, host, lastActivity = Date.now(), transientUntil = 0, observer, interval, mountTimer, attempts = 0;
+  let portraitRequest = 0;
+  const portraitUrls = mood => ["https://serenial.org/assets/celdra/celdra-" + mood + ".webp", "https://serenial.org/gems/assets/celdra/celdra-" + mood + ".webp"];
   let previousTitle = "", previousCount = 0;
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -48,28 +44,19 @@
     return null;
   }
   function state(name, duration) {
-    if (!panel || !states[name]) return;
+    if (!panel || !portrait || !states[name]) return;
     panel.dataset.state = name;
-    panel.querySelector(".st-status").textContent = states[name][0];
-    panel.querySelector(".st-line").textContent = states[name][1];
-    transientUntil = duration ? Date.now() + duration : 0;
-  }
-  function sprite(kind, atlas, fallback) {
-    const node = el("span", "st-sprite st-" + kind);
-    node.setAttribute("aria-hidden", "true");
-    node.style.setProperty("--st-fallback", 'url("' + base + fallback + '")');
-    const image = new Image();
-    let expired = false;
-    const timeout = setTimeout(() => { expired = true; }, 8000);
-    image.onload = () => {
-      clearTimeout(timeout);
-      if (expired || !node.isConnected) return;
-      node.style.setProperty("--st-atlas", 'url("' + base + atlas + '")');
-      node.classList.add("st-atlas-ready");
+    const request = ++portraitRequest;
+    const urls = portraitUrls(states[name]);
+    const load = index => {
+      if (request !== portraitRequest || index >= urls.length) return;
+      const image = new Image();
+      image.onload = () => { if (request === portraitRequest && portrait && portrait.isConnected) { portrait.src = urls[index]; portrait.hidden = false; } };
+      image.onerror = () => load(index + 1);
+      image.src = urls[index];
     };
-    image.onerror = () => clearTimeout(timeout);
-    image.src = base + atlas;
-    return node;
+    load(0);
+    transientUntil = duration ? Date.now() + duration : 0;
   }
   function build(root) {
     const hero = el("section", "st-hero");
@@ -86,22 +73,27 @@
     }
     content.append(nav);
     panel = el("aside", "st-host");
-    panel.setAttribute("aria-label", "Celdra resident host");
-    const art = el("div", "st-host-art");
-    art.append(sprite("celdra", "digital-characters/celdra-dragongirl/v1/runtime/idle.png", "digital-characters/celdra-dragongirl/v1/frames/idle/down/000.png"),
-      sprite("dragon", "digital-dragons/dragons/elemental/aether/hatchling_01/sprites_v2/idle.png", "01.png"));
-    const card = el("div", "st-host-copy");
-    const heading = el("div", "st-host-heading");
-    heading.append(el("strong", "", "CELDRA"), el("span", "st-status", "Standing by"));
-    const action = el("button", "st-greet", "Say hello"); action.type = "button";
-    action.addEventListener("click", () => { lastActivity = Date.now(); state("talking", 6000); });
-    card.append(heading, el("div", "st-line", states.idle[1]), action, el("small", "st-mode", "Local mascot · AI chat offline"));
-    panel.append(art, card); hero.append(content, panel);
+    panel.setAttribute("aria-label", "Celdra portrait");
+    portrait = el("img", "st-portrait");
+    portrait.alt = "Celdra"; portrait.decoding = "async"; portrait.hidden = true;
+    panel.append(portrait, el("span", "st-portrait-label", "CELDRA"));
+    hero.append(content, panel);
     return hero;
   }
   function changeMedia() { lastActivity = Date.now(); state("watching", 6500); }
   function chatActivity() { lastActivity = Date.now(); if (!transientUntil || Date.now() >= transientUntil) state("amused", 4500); }
+  function isCeldraRow(row) {
+    return row && row.nodeType === 1 && [...row.classList].some(cls => cls.toLowerCase() === "chat-msg-" + String(cfg.botUsername || "Celdra").toLowerCase());
+  }
+  function decorateChat() {
+    const buffer = document.querySelector("#messagebuffer");
+    if (!buffer) return;
+    for (const row of buffer.children) {
+      if (isCeldraRow(row)) row.classList.add("st-celdra-message");
+    }
+  }
   function inspect() {
+    decorateChat();
     const title = document.querySelector("#currenttitle");
     const nextTitle = title ? title.textContent.trim() : "";
     if (nextTitle && previousTitle && nextTitle !== previousTitle) changeMedia();
@@ -137,7 +129,11 @@
           return n && n.closest("#messagebuffer,#currenttitle");
         })) {
           const newChat = records.some(r => r.target.nodeType === 1 && r.target.closest("#messagebuffer") && r.addedNodes.length && [...r.addedNodes].some(n => n.nodeType === 1));
-          if (newChat && previousCount > 0) chatActivity();
+          if (newChat) {
+            const celdraSpoke = records.some(r => r.target.nodeType === 1 && r.target.closest("#messagebuffer") && [...r.addedNodes].some(isCeldraRow));
+            if (celdraSpoke) { lastActivity = Date.now(); state("talking", 5500); }
+            else if (previousCount > 0) chatActivity();
+          }
           inspect();
         }
       });
@@ -153,7 +149,7 @@
   function start() {
     if (!document.querySelector('link[data-serenial-theatre-css]')) {
       const css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = preview ? "channel.css" : base + "cytube/channel.css?v=1";
+      css.rel = "stylesheet"; css.href = preview ? "channel.css" : base + "cytube/channel.css?v=2";
       css.dataset.serenialTheatreCss = "true"; document.head.append(css);
     }
     mount();
@@ -161,6 +157,7 @@
   window.__destroySerenialTheatre = () => {
     clearInterval(interval); clearTimeout(mountTimer); if (observer) observer.disconnect();
     if (host) { host.querySelector("#serenial-theatre-hero")?.remove(); host.classList.remove("st-mounted"); }
+    document.querySelectorAll(".st-celdra-message").forEach(n => n.classList.remove("st-celdra-message"));
     document.body.classList.remove("serenial-theatre");
     document.querySelector('link[data-serenial-theatre-css]')?.remove();
     delete window.__serenialTheatre;
