@@ -1,0 +1,59 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&display=swap");
+body.serenial-theatre {
+  --st-bg:#090f16; --st-panel:#111c25; --st-border:#35434b; --st-gold:#d3b980; --st-muted:#97a9b7; --st-ice:#91d9ef; --st-text:#e5ebee;
+  color:var(--st-text)!important; font:14px Inter,Arial,sans-serif;
+  background:linear-gradient(180deg,rgba(6,11,17,.90),rgba(9,15,22,.98)),url("../banner.png") center top/cover fixed!important;
+}
+body.serenial-theatre a {color:var(--st-ice)}
+body.serenial-theatre a:focus-visible,body.serenial-theatre button:focus-visible {outline:2px solid var(--st-gold);outline-offset:3px}
+body.serenial-theatre .navbar,body.serenial-theatre #footer,body.serenial-theatre .well,body.serenial-theatre #chatwrap,body.serenial-theatre #videowrap,body.serenial-theatre #playlist,body.serenial-theatre .modal-content,body.serenial-theatre .dropdown-menu {background:var(--st-panel)!important;border:1px solid var(--st-border)!important;box-shadow:0 10px 25px #0005;border-radius:8px}
+body.serenial-theatre .navbar {border-radius:0}
+body.serenial-theatre #motd.st-mounted {background:transparent!important;border:0!important;padding:0!important;min-height:0!important;overflow:visible;box-shadow:none!important;backdrop-filter:none}
+body.serenial-theatre #motd.st-mounted::before {display:none!important;content:none!important}
+#motd.st-mounted .serenial-links,#motd.st-mounted .serenial-subtitle,#motd.st-mounted .serenial-note,#motd.st-mounted #celdra-corner {display:none!important}
+body.serenial-theatre #banner,body.serenial-theatre #sm-icons {display:none!important}
+.st-hero {position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,32%);align-items:stretch;gap:20px;overflow:hidden;isolation:isolate;border:1px solid #7c6949;border-radius:12px;padding:24px 26px;background:linear-gradient(100deg,#111b26ef 6%,#192b37e6 58%,#13212bd9),url("../banner.png") center 40%/cover;box-shadow:0 12px 28px #0006;margin-bottom:14px}
+.st-hero::before {content:"";position:absolute;inset:7px;border:1px solid #d3b98035;border-radius:7px;pointer-events:none;z-index:-1}
+.st-hero-copy {min-width:0;align-self:center}
+.st-eyebrow,.st-subbrand {font:700 10px Orbitron,Inter,sans-serif;letter-spacing:.18em;color:var(--st-gold)}
+.st-wordmark {font:900 clamp(27px,4.4vw,58px)/1.04 Orbitron,Inter,sans-serif!important;letter-spacing:.055em;margin:7px 0 1px!important;color:#f3e3bc;text-shadow:0 0 28px #d3b98038;overflow-wrap:anywhere}
+.st-subbrand {font-size:12px;letter-spacing:.42em;margin:4px 0 10px}
+.st-tagline {color:#c7d4db;margin:0 0 17px;font-size:13px}
+.st-nav {display:flex;flex-wrap:wrap;gap:7px}
+.st-nav-link {display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 13px;border:1px solid #63727a;border-radius:5px;background:#17232dcf;font-weight:600;font-size:12px;color:#e0e8ea!important;text-decoration:none!important;transition:background .15s,border-color .15s}
+.st-nav-site {border-color:#b29a6a;color:#f1d9a5!important}
+.st-nav-link:hover {background:#304351;border-color:var(--st-gold)}
+.st-nav-link[aria-disabled=true] {opacity:.45;cursor:default}
+.st-host {display:flex;min-width:0;align-items:center;gap:8px;border:1px solid #436979;border-radius:8px;background:linear-gradient(135deg,#152d39e8,#101c26e8);padding:12px;box-shadow:inset 0 0 28px #70c9e30c}
+.st-host-art {position:relative;flex:0 0 98px;width:98px;height:115px;align-self:center;background:radial-gradient(ellipse at 50% 70%,#74c9f232,transparent 65%)}
+.st-sprite {display:block;position:absolute;background-image:var(--st-fallback);background-size:contain;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 5px 5px #0008)}
+.st-celdra {width:96px;height:96px;left:0;top:0;image-rendering:pixelated}
+.st-dragon {width:48px;height:48px;right:-5px;bottom:0}
+.st-atlas-ready {background-image:var(--st-atlas);background-size:400% 400%;background-position:0 0;animation:st-idle 1s steps(3,end) infinite}
+@keyframes st-idle {from{background-position:0 0}to{background-position:100% 0}}
+.st-host[data-state=sleeping] .st-sprite {animation-play-state:paused;opacity:.7;filter:brightness(.75)}
+.st-host[data-state=amused] .st-host-art,.st-host[data-state=talking] .st-host-art {animation:st-react .5s ease-in-out 2}
+.st-host[data-state=watching] .st-host-art {animation:st-react .65s ease-in-out 1}
+@keyframes st-react {50%{transform:translateY(-5px)}}
+.st-host-copy {flex:1;min-width:0}
+.st-host-heading {display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;margin-bottom:7px;color:var(--st-ice);font:700 12px Orbitron,Inter,sans-serif}
+.st-status {font:500 10px Inter,Arial,sans-serif;color:#b8d4dc}
+.st-line {min-height:34px;color:#dce8ed;font-size:12px;line-height:1.45}
+.st-greet {background:#254352;color:#d9f5ff;border:1px solid #517a8a;border-radius:4px;padding:5px 10px;margin:8px 0 5px;font-size:11px;cursor:pointer}
+.st-greet:hover {background:#36596a}
+.st-mode {display:block;color:var(--st-muted);font-size:10px}
+body.serenial-theatre #messagebuffer {background:#0b131b;color:var(--st-text)}
+body.serenial-theatre .chat-msg {padding:5px 8px;border-bottom:1px solid #ffffff09}
+body.serenial-theatre .username {color:var(--st-ice);font-weight:700}
+body.serenial-theatre .chat-msg-Dragontear .username {color:#ed8b7c}
+body.serenial-theatre .chat-msg-Celdra .username {color:#95e5f8}
+body.serenial-theatre .timestamp {color:var(--st-muted);font-size:11px}
+body.serenial-theatre #chatline,body.serenial-theatre input.form-control,body.serenial-theatre textarea.form-control {color:var(--st-text);background:#0c151e!important;border-color:#41515b!important;box-shadow:none}
+body.serenial-theatre .btn-default {background:#24333e;color:var(--st-text);border-color:#465761}
+body.serenial-theatre .image-embed-small {max-height:140px;max-width:42%}
+body.serenial-theatre .image-embed-medium {max-height:220px;max-width:min(340px,100%)}
+body.serenial-theatre .image-embed-large {max-height:320px;max-width:min(560px,100%)}
+body.serenial-theatre .playlist-thumbnail {max-height:120px;max-width:200px}
+body.serenial-theatre .channel-emote {width:auto;max-height:56px}
+@media(max-width:760px){.st-hero{grid-template-columns:1fr;padding:18px;gap:13px}.st-host-art{height:84px;flex-basis:84px}.st-celdra{width:72px;height:72px}.st-dragon{width:36px;height:36px}.st-host{padding:8px}.st-line{min-height:0}.st-nav-link{min-height:40px;padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){.st-sprite,.st-host-art{animation:none!important}.st-nav-link{transition:none}}
