@@ -1,4 +1,4 @@
-/* Serenial Theatre v1.1.0 — client-only, no secrets or chat writes. */
+/* Serenial Theatre v1.2.0 — client-only, no secrets or chat writes. */
 (function () {
   "use strict";
   if (window.__serenialTheatre) return;
@@ -15,9 +15,12 @@
     ["Tavern", "https://serenial.org/tavern/", "tavern"]
   ];
   const states = { idle: "neutral", watching: "thinking", amused: "happy", sleeping: "neutral", talking: "smug" };
-  let panel, portrait, host, lastActivity = Date.now(), transientUntil = 0, observer, interval, mountTimer, attempts = 0;
+  let panel, portrait, dragonFrame, host, lastActivity = Date.now(), transientUntil = 0, observer, interval, mountTimer, attempts = 0;
   let portraitRequest = 0;
-  const portraitUrls = mood => ["https://serenial.org/assets/celdra/celdra-" + mood + ".webp", "https://serenial.org/gems/assets/celdra/celdra-" + mood + ".webp"];
+  const portraitUrls = mood => [base + "cytube/assets/celdra-" + mood + ".webp", base + "cytube/assets/celdra-neutral.webp", base + "celdra.png"];
+  const iconFiles = {site:"serenial.png", discord:"discord.png", youtube:"youtube.png"};
+  const assetOrigin = new URL(base).origin;
+  function dragonState(name) { if (dragonFrame && dragonFrame.contentWindow) dragonFrame.contentWindow.postMessage({type:"serenial-dragon-state",state:name},assetOrigin); }
   let previousTitle = "", previousCount = 0;
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -41,11 +44,13 @@
       const url = validExternal(a.getAttribute("href"), kind);
       if (url) return url;
     }
+    if (kind === "discord") return "https://www.discord.gg/0jHGrvDVojtH1nWP";
     return null;
   }
   function state(name, duration) {
     if (!panel || !portrait || !states[name]) return;
     panel.dataset.state = name;
+    dragonState(name);
     const request = ++portraitRequest;
     const urls = portraitUrls(states[name]);
     const load = index => {
@@ -69,14 +74,30 @@
       const a = el(url ? "a" : "span", "st-nav-link st-nav-" + kind, label);
       if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
       else { a.setAttribute("aria-disabled", "true"); a.title = "Channel owner has not configured this link."; }
+      if (iconFiles[kind]) {
+        a.classList.add("st-icon-link");
+        a.setAttribute("aria-label", label);
+        const icon = el("img", "st-link-icon");
+        icon.src = base + iconFiles[kind]; icon.alt = ""; icon.decoding = "async";
+        icon.addEventListener("error", () => { icon.remove(); a.classList.remove("st-icon-link"); }, {once:true});
+        a.textContent = ""; a.append(icon, el("span","st-icon-caption",label));
+      }
       nav.append(a);
     }
     content.append(nav);
     panel = el("aside", "st-host");
     panel.setAttribute("aria-label", "Celdra portrait");
     portrait = el("img", "st-portrait");
-    portrait.alt = "Celdra"; portrait.decoding = "async"; portrait.hidden = true;
-    panel.append(portrait, el("span", "st-portrait-label", "CELDRA"));
+    portrait.alt = "Celdra"; portrait.decoding = "async"; portrait.src = portraitUrls("neutral")[0];
+    portrait.addEventListener("error", () => { if (!portrait.src.endsWith("/celdra.png")) portrait.src = base + "celdra.png"; }, {once:true});
+    dragonFrame = el("iframe","st-dragon-frame");
+    dragonFrame.title = "Animated Ice dragon hatchling";
+    dragonFrame.loading = "lazy";
+    dragonFrame.setAttribute("aria-hidden","true");
+    dragonFrame.tabIndex = -1;
+    dragonFrame.src = base + "cytube/hatchling.html?v=3";
+    dragonFrame.addEventListener("load", () => dragonState(panel.dataset.state || "idle"));
+    panel.append(portrait, dragonFrame);
     hero.append(content, panel);
     return hero;
   }
@@ -146,15 +167,22 @@
       if (panel && panel.dataset.state !== desired) state(desired);
     }, 2000);
   }
+  function onDragonMessage(event) {
+    if (event.origin !== assetOrigin || !dragonFrame || event.source !== dragonFrame.contentWindow) return;
+    if (event.data?.type === "serenial-dragon-ready") { dragonFrame.classList.add("st-dragon-ready"); dragonState(panel.dataset.state || "idle"); }
+    if (event.data?.type === "serenial-dragon-error") dragonFrame.classList.remove("st-dragon-ready");
+  }
   function start() {
+    window.addEventListener("message",onDragonMessage);
     if (!document.querySelector('link[data-serenial-theatre-css]')) {
       const css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = preview ? "channel.css" : base + "cytube/channel.css?v=2";
+      css.rel = "stylesheet"; css.href = preview ? "channel.css" : base + "cytube/channel.css?v=3";
       css.dataset.serenialTheatreCss = "true"; document.head.append(css);
     }
     mount();
   }
   window.__destroySerenialTheatre = () => {
+    window.removeEventListener("message",onDragonMessage);
     clearInterval(interval); clearTimeout(mountTimer); if (observer) observer.disconnect();
     if (host) { host.querySelector("#serenial-theatre-hero")?.remove(); host.classList.remove("st-mounted"); }
     document.querySelectorAll(".st-celdra-message").forEach(n => n.classList.remove("st-celdra-message"));
