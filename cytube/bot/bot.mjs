@@ -1,6 +1,7 @@
 import { io } from "socket.io-client";
 import { readFileSync,writeFileSync,renameSync } from "node:fs";
 import { persona,mention,cleanReply,scripted } from "./policy.mjs";
+import { discoverEndpoint } from "./connection.mjs";
 const env=process.env, channel=env.CYTUBE_CHANNEL||"serenial", username=env.CYTUBE_USERNAME||"Celdra";
 const provider=env.CELDRA_PROVIDER||"scripted", post=env.CELDRA_POST==="true", connect=env.CELDRA_CONNECT==="true";
 const limit=Math.max(1,Math.min(60,Number(env.CELDRA_DAILY_LIMIT)||30));
@@ -24,25 +25,21 @@ async function reply(text){
   const result=await response.json();
   return result.result?.response ?? result.result?.choices?.[0]?.message?.content;
 }
+if(process.argv.includes("--login-check")&&post)throw Error("Login check requires CELDRA_POST=false.");
 if(!connect){console.log("Offline dry run:",scripted("Celdra hello"));process.exit(0)}
 if(channel!=="serenial")throw Error("This adapter is restricted to the Serenial room.");
 if(!env.CYTUBE_PASSWORD)throw Error("Set a dedicated bot account password in your local .env");
 if(!["scripted","cloudflare"].includes(provider))throw Error("Unknown provider");
 if(provider==="cloudflare"&&(!env.CLOUDFLARE_ACCOUNT_ID||!env.CLOUDFLARE_API_TOKEN))throw Error("Set Cloudflare credentials in local .env");
 if(provider==="cloudflare")console.log("Cloudflare mode sends explicit public mentions to the selected AI provider. Display a notice in the channel before enabling.");
-const configResponse=await fetch("https://cytu.be/socketconfig/"+channel+".json",{signal:AbortSignal.timeout(10000)});
-if(!configResponse.ok)throw Error("CyTube configuration HTTP "+configResponse.status);
-const config=await configResponse.json();
-const server=config.servers?.find(s=>s.secure===true&&typeof s.url==="string"&&s.url.startsWith("https://")&&!s.ipv6);
-if(!server)throw Error("No secure CyTube socket server");
-const endpoint=new URL(server.url);
-if(!/(^|\.)cytu\.be$/i.test(endpoint.hostname)||endpoint.username||endpoint.password)throw Error("Unexpected CyTube socket host; refusing to send credentials");
-const socket=io(endpoint.origin,{secure:true,transports:["websocket"],reconnectionDelay:5000,reconnectionDelayMax:30000,timeout:10000});
-let ready=false,since=Infinity,busy=false,last=0,viewerTimes=new Map(),session=0;
-socket.on("connect",()=>{ready=false;since=Infinity;session++;socket.emit("joinChannel",{name:channel});socket.emit("login",{name:username,pw:env.CYTUBE_PASSWORD})});
-socket.on("login",data=>{if(!data?.success||data.name?.toLowerCase()!==username.toLowerCase()){console.error("Bot login unsuccessful; stopping.");socket.disconnect();process.exitCode=1;return}since=Date.now()+5000;ready=true;console.log("Bot authenticated; "+(post?"posting enabled":"observe-only"))});
-socket.on("disconnect",()=>{ready=false;session++});
-socket.on("connect_error",()=>console.warn("Connection error; reconnecting with backoff."));
+const endpoint=await discoverEndpoint(channel);
+const socket=io(endpoint.href.replace(/\/$/,""),{secure:true,reconnectionDelay:5000,reconnectionDelayMax:30000,timeout:10000});
+let ready=false,since=Infinity,busy=false,last=0,viewerTimes=new Map(),session=0,loginTimer;
+const loginCheck=process.argv.includes("--login-check");
+socket.on("connect",()=>{ready=false;since=Infinity;session++;clearTimeout(loginTimer);loginTimer=setTimeout(()=>{console.error("Login response timed out.");socket.disconnect();process.exitCode=1},15000);socket.emit("joinChannel",{name:channel});socket.emit("login",{name:username,pw:env.CYTUBE_PASSWORD})});
+socket.on("login",data=>{clearTimeout(loginTimer);if(!data?.success||data.guest===true||data.name?.toLowerCase()!==username.toLowerCase()){console.error("Bot login unsuccessful; stopping.");socket.disconnect();process.exitCode=1;return}since=Date.now()+5000;ready=true;console.log("Bot authenticated; "+(post?"posting enabled":"observe-only"));if(loginCheck){socket.disconnect();process.exitCode=0}});
+socket.on("disconnect",()=>{clearTimeout(loginTimer);ready=false;session++});
+socket.on("connect_error",()=>{if(loginCheck){console.error("Login check connection failed.");socket.disconnect();process.exitCode=1}else console.warn("Connection error; reconnecting with backoff.")});
 socket.on("chatMsg",async data=>{
   if(!ready||busy||!post)return;
   const now=Date.now(),text=mention(data,username,since,now),key=String(data?.username||"").toLowerCase();

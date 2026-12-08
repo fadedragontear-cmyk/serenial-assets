@@ -14,3 +14,6 @@ The optional bot is separate from the browser and requires owner-authorized CyTu
 
 ## Celdra Lite experimental local bot
 See [bot/README.md](bot/README.md). It starts offline by default, supports scripted mode and opt-in Cloudflare Workers AI, and does not require Koyeb. Live connection and inference need owner-side setup and testing.
+
+## Status and diagnostics
+See [ROADMAP.md](ROADMAP.md) for the original four-phase plan and remaining acceptance checks. Run the bot's public diagnostics from Windows with `npm run doctor` (add `-- --model` for the full GLB hash).

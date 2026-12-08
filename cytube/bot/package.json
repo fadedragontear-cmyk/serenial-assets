@@ -1,6 +1,6 @@
 {
   "name": "serenial-celdra-lite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,9 @@
   },
   "scripts": {
     "start": "node --env-file=.env bot.mjs",
-    "test": "node --test policy.test.mjs"
+    "test": "node --test policy.test.mjs connection.test.mjs",
+    "doctor": "node doctor.mjs",
+    "login-check": "node --env-file=.env bot.mjs --login-check"
   },
   "dependencies": {
     "socket.io-client": "4.8.1"
